@@ -1,60 +1,52 @@
-# Project Name
+# Анализатор данных Deribit
 
-A brief description of your project goes here. This README provides an overview of the project, setup instructions, and other relevant information for users and contributors.
+Скрипт для получения OHLCV данных с Deribit, вычисления технических индикаторов и генерации торговых сигналов.
 
-## Table of Contents
-- [Installation](#installation)
-- [Usage](#usage)
-- [Features](#features)
-- [Contributing](#contributing)
-- [License](#license)
+## Функциональность
 
-## Installation
+- Получение OHLCV данных с Deribit (с fallback к тестовым данным)
+- Вычисление следующих индикаторов:
+  - EMA(9) - экспоненциальная скользящая средняя за 9 периодов
+  - EMA(21) - экспоненциальная скользящая средняя за 21 период
+  - RSI(14) - индекс относительной силы за 14 периодов
+  - MACD(12,26,9) - скользящее среднее сходимость/расхождение
+- Генерация сигналов:
+  - `buy` - покупка
+  - `sell` - продажа
+  - `hold` - держать/ничего не делать
+- Сохранение результатов в CSV файл
 
-Instructions for installing the project:
+## Структура CSV файла
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/your-repo-name.git
-   ```
-2. Navigate to the project directory:
-   ```bash
-   cd your-repo-name
-   ```
-3. Install dependencies:
-   ```bash
-   # Add your dependency installation commands here
-   ```
+Результаты сохраняются в файл `deribit_analysis.csv` со следующими колонками:
 
-## Usage
+- `timestamp` - временная метка
+- `close` - цена закрытия
+- `EMA9` - значение EMA(9)
+- `EMA21` - значение EMA(21)
+- `RSI` - значение RSI(14)
+- `MACD` - значение MACD(12,26,9)
+- `signal` - торговый сигнал (buy/sell/hold)
 
-Provide examples of how to use your project:
+## Сигнальная логика
+
+- **BUY**: сформирован сигнал пересечения EMA9 и EMA21 (быстрая пересекает медленную снизу) ИЛИ EMA9 > EMA21 с положительным сигналом MACD и RSI не выше 70 (не перекуплен)
+- **SELL**: сформирован сигнал пересечения EMA9 и EMA21 (быстрая пересекает медленную сверху) ИЛИ EMA9 < EMA21 с отрицательным сигналом MACD и RSI не ниже 30 (не перепродан)
+- **HOLD**: во всех остальных случаях
+
+## Запуск
 
 ```bash
-# Example command or usage instructions
+python deribit_analyzer.py
 ```
 
-## Features
+## Зависимости
 
-- Feature 1
-- Feature 2
-- Feature 3
+- requests
+- pandas
+- numpy
 
-## Contributing
+## Примечания
 
-1. Fork the repository
-2. Create a new branch (`git checkout -b feature-branch`)
-3. Make your changes
-4. Commit your changes (`git commit -m 'Add some feature'`)
-5. Push to the branch (`git push origin feature-branch`)
-6. Open a pull request
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
-
-## Contact
-
-Your Name - [your.email@example.com](mailto:your.email@example.com)
-
-Project Link: [https://github.com/your-username/your-repo-name](https://github.com/your-username/your-repo-name)
+- Если скрипт не может получить данные с API Deribit (например, из-за отсутствия аутентификации), он автоматически использует сгенерированные тестовые данные для демонстрации работы индикаторов и сигналов.
+- Для реального использования с API Deribit может потребоваться аутентификация и правильные ключи доступа.
